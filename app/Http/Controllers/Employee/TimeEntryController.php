@@ -77,7 +77,7 @@ class TimeEntryController extends Controller
         abort_unless(auth()->user()->hasPermission('time.track'), 403);
 
         $data = $request->validate([
-            'task_id' => 'required|exists:tasks,id',
+            'task_id' => 'required|exists:tasks,id,deleted_at,NULL',
             'billable' => 'nullable|boolean',
             'note' => 'nullable|string|max:500',
         ]);
@@ -142,7 +142,7 @@ class TimeEntryController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('time.track'), 403);
         $data = $request->validate([
-            'task_id' => 'nullable|exists:tasks,id',
+            'task_id' => 'nullable|exists:tasks,id,deleted_at,NULL',
             'minutes' => 'required|integer|min:1|max:1440',
             'worked_on' => 'required|date',
             'billable' => 'nullable|boolean',

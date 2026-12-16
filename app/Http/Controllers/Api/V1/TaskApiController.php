@@ -26,7 +26,7 @@ class TaskApiController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'title' => 'required|string|max:255',
-            'project_id' => 'nullable|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id,deleted_at,NULL',
             'status' => 'nullable|in:todo,in_progress,in_review,done',
         ]);
 

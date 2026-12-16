@@ -216,7 +216,7 @@ trait ManagesMyTasks
             'title'      => 'required|string|max:255',
             'due_date'   => 'nullable|date',
             'priority'   => 'required|in:' . Priority::forCompany($this->companyId())->pluck('slug')->implode(','),
-            'project_id' => 'nullable|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id,deleted_at,NULL',
             'notes'      => 'nullable|string',
             'list_group' => 'nullable|in:recent,later',
         ]);

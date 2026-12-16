@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PTMSaaS Weekly Work Plan</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm 12mm; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; font-size: 9pt; line-height: 1.4; margin: 0; }
+  h1 { font-size: 24pt; margin: 0; color: #172033; letter-spacing: 0.5px; }
+  .sub { color: #0f8a7e; font-weight: bold; font-size: 10.5pt; margin: 2px 0 10px; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { background: #172033; color: #fff; text-align: left; padding: 6px 8px; font-size: 9.5pt; border-right: 2px solid #fff; }
+  td { padding: 7px 8px 9px; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f3f7fa; }
+  col.wk { width: 11%; }
+  .week { color: #0f8a7e; font-weight: bold; font-size: 10pt; }
+  .dates { font-weight: bold; font-size: 9pt; color: #172033; }
+  .lbl { font-weight: bold; text-transform: uppercase; font-size: 8.8pt; margin-bottom: 2px; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { margin: 1px 0; padding-left: 9px; text-indent: -9px; }
+  li::before { content: "\2022  "; color: #0f8a7e; font-weight: bold; }
+  .note { margin-top: 10px; font-size: 8.3pt; color: #64748b; }
+</style>
+</head>
+<body>
+
+<h1>WEEKLY WORK PLAN</h1>
+<div class="sub">PTMSaaS: Project Management Platform Upgrade &nbsp;·&nbsp; 13–31 December 2026</div>
+
+<table>
+  <colgroup><col class="wk"><col><col><col></colgroup>
+  <tr>
+    <th>WEEK</th>
+    <th>Security, Data &amp; Agile</th>
+    <th>API &amp; Integrations</th>
+    <th>Frontend &amp; User Experience</th>
+  </tr>
+  <tr>
+    <td><div class="week">WEEK 1</div><div class="dates">13–19 DEC</div></td>
+    <td><div class="lbl">Security &amp; Data Tasks</div><ul>
+      <li>Add safe delete to tasks, projects, sections, comments, attachments, goals and portfolios, so deleted items can be recovered; check every page still works.</li>
+      <li>Build a Trash page to restore items or delete them forever, with automatic cleanup after 30 days.</li>
+      <li>Add archive for projects and tasks, with an archived filter; archived items are read-only.</li>
+    </ul></td>
+    <td><div class="lbl">API Tasks</div><ul>
+      <li>Set up the API foundation: secure token access, request limits and consistent error messages.</li>
+      <li>Build the Projects, Sections and full Tasks API (create, update, delete, assign, change status).</li>
+      <li>Start the Comments, Attachments and Followers API.</li>
+    </ul></td>
+    <td><div class="lbl">Frontend Tasks</div><ul>
+      <li>Split the 2,880-line project page into smaller parts and set up Livewire for interactive screens.</li>
+      <li>Rebuild the task detail panel as a new, faster component.</li>
+      <li>Speed up task loading in large projects (load on demand, fewer database queries).</li>
+    </ul></td>
+  </tr>
+  <tr>
+    <td><div class="week">WEEK 2</div><div class="dates">20–26 DEC</div></td>
+    <td><div class="lbl">Security &amp; Agile Tasks</div><ul>
+      <li>Add two-step login (2FA) with QR code and recovery codes; let admins make it required for the whole workspace.</li>
+      <li>Add tags: create and colour tags, add them to tasks and filter tasks by tag.</li>
+      <li>Start sprints: create sprints and add story points to tasks.</li>
+    </ul></td>
+    <td><div class="lbl">API &amp; Integration Tasks</div><ul>
+      <li>Finish the Comments, Attachments and Followers API; add Users/Teams and Time Entries API.</li>
+      <li>Check permissions and company data separation on every API endpoint, with tests; publish API documentation.</li>
+      <li>Connect Slack: install the app, choose a channel and send task notifications.</li>
+    </ul></td>
+    <td><div class="lbl">Frontend Tasks</div><ul>
+      <li>Rebuild board drag-and-drop so cards move instantly.</li>
+      <li>Add inline editing in list view for name, assignee, date and priority.</li>
+      <li>Add bulk edit: select many tasks and change status, assignee or date, or delete them together.</li>
+    </ul></td>
+  </tr>
+  <tr>
+    <td><div class="week">WEEK 3</div><div class="dates">27–31 DEC</div></td>
+    <td><div class="lbl">Agile &amp; Testing Tasks</div><ul>
+      <li>Build sprint planning: move tasks from backlog into a sprint, start and complete sprints, carry unfinished work forward.</li>
+      <li>Add a burndown chart for each sprint.</li>
+      <li>Test trash, archive, 2FA, tags and sprints from start to finish; fix important issues.</li>
+    </ul></td>
+    <td><div class="lbl">Integration &amp; Testing Tasks</div><ul>
+      <li>Connect Google Calendar: create calendar events from task due dates and keep changes and deletions in sync.</li>
+      <li>Add an Integrations settings page for Slack and Google Calendar.</li>
+      <li>Test the full API and both integrations with real accounts; fix important issues.</li>
+    </ul></td>
+    <td><div class="lbl">Frontend &amp; Release Tasks</div><ul>
+      <li>Add keyboard shortcuts and saved filters/views.</li>
+      <li>Test list, board and task panel on phones and computers, including large projects.</li>
+      <li>Fix remaining issues, update the user guide and confirm what is ready for release.</li>
+    </ul></td>
+  </tr>
+</table>
+
+<div class="note">Planned for three developers working in parallel, one per column. Subscription/billing and AI features are not included in this plan. 16 December (Victory Day) and 25 December are holidays.</div>
+
+</body>
+</html>

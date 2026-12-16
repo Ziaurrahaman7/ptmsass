@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ->everyMinute()
             ->withoutOverlapping(2);
         $schedule->job(new \App\Jobs\ProcessRecurringTasks)->dailyAt('01:10');
+        $schedule->command('trash:purge')->dailyAt('02:30')->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([

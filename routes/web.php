@@ -19,6 +19,7 @@ use App\Http\Controllers\Company\InsightController as CompanyInsightController;
 use App\Http\Controllers\Company\PortfolioController as CompanyPortfolioController;
 use App\Http\Controllers\Company\GoalController as CompanyGoalController;
 use App\Http\Controllers\Company\PriorityController as CompanyPriorityController;
+use App\Http\Controllers\Company\TrashController as CompanyTrashController;
 use App\Http\Controllers\Company\MyTaskController as CompanyMyTaskController;
 use App\Http\Controllers\Company\SearchController as CompanySearchController;
 use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
@@ -253,6 +254,11 @@ Route::prefix('{slug}/admin')->name('company.')->middleware(['auth', 'company_ad
     Route::patch('priorities/reorder', [CompanyPriorityController::class, 'reorder'])->name('priorities.reorder');
     Route::patch('priorities/{priority}', [CompanyPriorityController::class, 'update'])->name('priorities.update');
     Route::delete('priorities/{priority}', [CompanyPriorityController::class, 'destroy'])->name('priorities.destroy');
+
+    // Trash
+    Route::get('trash', [CompanyTrashController::class, 'index'])->name('trash.index');
+    Route::post('trash/{type}/{id}/restore', [CompanyTrashController::class, 'restore'])->whereNumber('id')->name('trash.restore');
+    Route::delete('trash/{type}/{id}', [CompanyTrashController::class, 'destroy'])->whereNumber('id')->name('trash.destroy');
 });
 
 // Employee routes — /{slug}/...

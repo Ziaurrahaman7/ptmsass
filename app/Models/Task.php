@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Task extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
     protected $fillable = [
         'parent_task_id', 'project_id', 'section_id', 'company_id', 'created_by', 'assigned_to',
         'title', 'description', 'status', 'priority', 'start_date', 'due_date', 'list_group', 'position', 'custom_values', 'is_milestone',
@@ -131,6 +133,130 @@ class Task extends Model
                 $task->projects()->syncWithoutDetaching([$task->project_id]);
             }
         });
+
+        // Soft delete no longer fires the database's ON DELETE CASCADE, so the
+        // task's subtasks, comments and attachments are trashed here instead.
+        // They share the parent's deleted_at, which is how restore finds them.
+        static::deleted(function (Task $task) {
+            if ($task->isForceDeleting()) {
+                return;
+            }
+            static::cascadeSoftDelete([$task->id], $task->fromDateTime($task->deleted_at));
+        });
+
+        // deleted_at still holds its old value while "restoring" runs.
+        static::restoring(function (Task $task) {
+            if (! $task->deleted_at) {
+                return;
+            }
+            static::cascadeRestore([$task->id], $task->fromDateTime($task->deleted_at));
+        });
+
+        // The database cascade removes child rows on a permanent delete, but
+        // not the files on disk.
+        static::forceDeleting(function (Task $task) {
+            static::deleteAttachmentFiles([$task->id]);
+            static::forceDeleteTree([$task->id], includeRoots: false);
+        });
+    }
+
+    /**
+     * Ids of the given tasks plus all their subtasks, at any depth.
+     * $match narrows which subtask rows are followed (trashed ones are included).
+     */
+    protected static function withDescendantIds(array $rootIds, ?\Closure $match = null): array
+    {
+        $all = array_values(array_unique(array_map('intval', $rootIds)));
+        $frontier = $all;
+
+        while ($frontier) {
+            $query = static::withTrashed()->whereIn('parent_task_id', $frontier);
+            if ($match) {
+                $match($query);
+            }
+            $children = array_diff($query->pluck('id')->map(fn ($id) => (int) $id)->all(), $all);
+            $all = array_merge($all, $children);
+            $frontier = array_values($children);
+        }
+
+        return $all;
+    }
+
+    /**
+     * Trash the subtasks, comments and attachments of tasks that were just
+     * trashed at $deletedAt. Rows already in Trash keep their own deleted_at.
+     */
+    public static function cascadeSoftDelete(array $taskIds, string $deletedAt): void
+    {
+        if (! $taskIds) {
+            return;
+        }
+
+        $ids = static::withDescendantIds($taskIds, fn ($q) => $q->where(fn ($w) => $w
+            ->whereNull('deleted_at')->orWhere('deleted_at', $deletedAt)));
+
+        static::whereIn('id', $ids)->update(['deleted_at' => $deletedAt]);
+        TaskComment::whereIn('task_id', $ids)->update(['deleted_at' => $deletedAt]);
+        TaskAttachment::whereIn('task_id', $ids)->update(['deleted_at' => $deletedAt]);
+    }
+
+    /**
+     * Bring back the subtasks, comments and attachments that were trashed
+     * together with these tasks (same deleted_at). Items deleted on their
+     * own, at another time, stay in Trash.
+     */
+    public static function cascadeRestore(array $taskIds, string $deletedAt): void
+    {
+        if (! $taskIds) {
+            return;
+        }
+
+        $ids = static::withDescendantIds($taskIds, fn ($q) => $q->where('deleted_at', $deletedAt));
+        $childIds = array_values(array_diff($ids, array_map('intval', $taskIds)));
+
+        if ($childIds) {
+            static::onlyTrashed()->whereIn('id', $childIds)
+                ->where('deleted_at', $deletedAt)->update(['deleted_at' => null]);
+        }
+        TaskComment::onlyTrashed()->whereIn('task_id', $ids)
+            ->where('deleted_at', $deletedAt)->update(['deleted_at' => null]);
+        TaskAttachment::onlyTrashed()->whereIn('task_id', $ids)
+            ->where('deleted_at', $deletedAt)->update(['deleted_at' => null]);
+    }
+
+    /**
+     * Permanently delete the comments, attachments and subtasks of these
+     * tasks, and the tasks themselves unless $includeRoots is false (the
+     * caller is deleting them). Runs as bulk queries, without model events.
+     */
+    public static function forceDeleteTree(array $taskIds, bool $includeRoots = true): void
+    {
+        if (! $taskIds) {
+            return;
+        }
+
+        $ids = static::withDescendantIds($taskIds);
+        $doomed = $includeRoots ? $ids : array_values(array_diff($ids, array_map('intval', $taskIds)));
+
+        TaskComment::withTrashed()->whereIn('task_id', $ids)->forceDelete();
+        TaskAttachment::withTrashed()->whereIn('task_id', $ids)->forceDelete();
+        if ($doomed) {
+            static::withTrashed()->whereIn('id', $doomed)->update(['parent_task_id' => null]);
+            static::withTrashed()->whereIn('id', $doomed)->forceDelete();
+        }
+    }
+
+    /** Remove from disk the attachment files of these tasks and all their subtasks. */
+    public static function deleteAttachmentFiles(array $taskIds): void
+    {
+        if (! $taskIds) {
+            return;
+        }
+
+        $ids = static::withDescendantIds($taskIds);
+        TaskAttachment::withTrashed()->whereIn('task_id', $ids)->pluck('file_path')
+            ->filter()
+            ->each(fn ($path) => Storage::disk('public')->delete($path));
     }
 
     public function statusColor(): string

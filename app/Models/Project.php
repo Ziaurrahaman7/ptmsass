@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Project extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
     protected $fillable = [
         'company_id', 'created_by', 'name', 'description', 'color', 'icon', 'is_favorite', 'is_template',
         'status', 'start_date', 'due_date', 'month_goals',
@@ -170,5 +171,49 @@ class Project extends Model
             'open_unassigned' => $openUnassigned,
             'completed_kept' => $completedKept,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Soft delete skips the database cascade, so the project's own tasks
+        // (with their subtasks, comments and attachments) and its sections are
+        // trashed with the same deleted_at, and restored together.
+        static::deleted(function (Project $project) {
+            if ($project->isForceDeleting()) {
+                return;
+            }
+            $deletedAt = $project->fromDateTime($project->deleted_at);
+
+            $taskIds = Task::where('project_id', $project->id)->pluck('id')->all();
+            Task::cascadeSoftDelete($taskIds, $deletedAt);
+
+            Section::where('project_id', $project->id)->update(['deleted_at' => $deletedAt]);
+        });
+
+        static::restoring(function (Project $project) {
+            if (! $project->deleted_at) {
+                return;
+            }
+            $deletedAt = $project->fromDateTime($project->deleted_at);
+
+            $taskIds = Task::onlyTrashed()->where('project_id', $project->id)
+                ->where('deleted_at', $deletedAt)->pluck('id')->all();
+            if ($taskIds) {
+                Task::onlyTrashed()->whereIn('id', $taskIds)->update(['deleted_at' => null]);
+                Task::cascadeRestore($taskIds, $deletedAt);
+            }
+
+            Section::onlyTrashed()->where('project_id', $project->id)
+                ->where('deleted_at', $deletedAt)->update(['deleted_at' => null]);
+        });
+
+        // Permanent delete: remove the project's tasks (trashed or not) and
+        // their files here rather than relying on the database cascade.
+        // Comments and attachments rows go with the tasks via their own FKs.
+        static::forceDeleting(function (Project $project) {
+            $taskIds = Task::withTrashed()->where('project_id', $project->id)->pluck('id')->all();
+            Task::deleteAttachmentFiles($taskIds);
+            Task::forceDeleteTree($taskIds);
+        });
     }
 }

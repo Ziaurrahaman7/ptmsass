@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Services\TaskAttachmentIntake;
 use App\Services\WorkspaceNotifier;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class TaskController extends Controller
 {
@@ -249,10 +248,8 @@ class TaskController extends Controller
     {
         $this->authorizeMine($attachment->task);
 
-        if (Storage::disk('public')->exists($attachment->file_path)) {
-            Storage::disk('public')->delete($attachment->file_path);
-        }
-
+        // Soft delete: the file stays on disk so the attachment can be restored
+        // from Trash. TaskAttachment removes the file on a permanent delete.
         $attachment->delete();
 
         if (request()->expectsJson()) {
@@ -282,7 +279,7 @@ class TaskController extends Controller
     public function attachProject(Request $request, string $slug, Task $task)
     {
         $this->authorize('update', $task);
-        $data = $request->validate(['project_id' => 'required|exists:projects,id']);
+        $data = $request->validate(['project_id' => 'required|exists:projects,id,deleted_at,NULL']);
         $project = Project::query()->where('company_id', auth()->user()->company_id)->findOrFail($data['project_id']);
         $this->authorize('view', $project);
         $task->projects()->syncWithoutDetaching([$project->id]);

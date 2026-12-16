@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>PTM SaaS: Asana/ClickUp গ্যাপ রিভিউ</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; color: #1f2933; font-size: 11pt; line-height: 1.65; }
+  h1 { font-size: 20pt; margin: 0 0 4px; color: #111827; }
+  .sub { color: #6b7280; font-size: 10pt; margin-bottom: 18px; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
+  h2 { font-size: 14pt; color: #4f46e5; margin: 22px 0 8px; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; color: #111827; page-break-after: avoid; }
+  ul { margin: 4px 0 8px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  code { font-family: Consolas, monospace; background: #f3f4f6; padding: 1px 5px; border-radius: 3px; font-size: 9.5pt; }
+  .callout { background: #eef2ff; border-left: 4px solid #4f46e5; padding: 10px 14px; margin: 12px 0; }
+  .section { page-break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10.5pt; }
+  th, td { border: 1px solid #e5e7eb; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; }
+  td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<h1>PTM SaaS: Asana/ClickUp-এর মানে পৌঁছাতে যা যা লাগবে</h1>
+<div class="sub">সংক্ষিপ্ত গ্যাপ রিভিউ · ১০ ডিসেম্বর ২০২৬</div>
+
+<h2>যা ইতিমধ্যে আছে (ভালো ভিত্তি)</h2>
+<ul>
+  <li><b>ভিউ:</b> List, Board, Calendar, Gantt, Workload</li>
+  <li><b>টাস্ক:</b> Subtask, dependency, milestone, recurring task, custom field, priority, template</li>
+  <li><b>পরিকল্পনা:</b> Goals, Portfolio, Dashboard widget</li>
+  <li><b>ওয়ার্কফ্লো:</b> Automation rule, Form, Approval</li>
+  <li><b>সহযোগিতা:</b> Mention, follower, রিয়েল-টাইম নোটিফিকেশন (Pusher), client portal</li>
+  <li><b>অ্যাডমিন:</b> RBAC, time tracking, CSV import/export, webhook, API token</li>
+</ul>
+<div class="callout">ফিচারের তালিকা দেখলে Asana-র প্রায় <b>৬০–৭০%</b> কভার হয়ে গেছে। এখন দরকার <b>গভীরতা, পরিপাটি কাজ আর SaaS অবকাঠামো</b>।</div>
+
+<h2>যা উন্নত করতে হবে</h2>
+
+<div class="section">
+<h3>১. SaaS ব্যবসায়িক স্তর (সবচেয়ে বড় ঘাটতি)</h3>
+<ul>
+  <li><b>বিলিং বা সাবস্ক্রিপশন নেই।</b> Stripe বা Paddle, প্ল্যান (Free/Pro/Business), seat limit, trial এবং invoice লাগবে। কোডবেসে বিলিংয়ের কোনো চিহ্ন পাওয়া যায়নি।</li>
+  <li><b>প্ল্যান অনুযায়ী ফিচার সীমিত করা</b> লাগবে (যেমন Free প্ল্যানে Gantt ও Automation বন্ধ থাকবে)।</li>
+  <li><b>অনবোর্ডিং</b> লাগবে: নমুনা প্রজেক্ট আর ধাপে ধাপে গাইডেড ট্যুর।</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>২. নিরাপত্তা ও ডেটা সুরক্ষা</h3>
+<ul>
+  <li><b>কোনো মডেলে <code>SoftDeletes</code> নেই।</b> ভুল করে কিছু মুছে ফেললে আর ফেরত আনা যায় না। Asana ও ClickUp-এ Trash/Restore আছে।</li>
+  <li><b>2FA এবং Google/Microsoft দিয়ে লগইন (SSO) নেই।</b></li>
+  <li>টাস্ক ও প্রজেক্ট <b>আর্কাইভ</b> করার সুবিধা থাকা দরকার।</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>৩. পাবলিক API খুব জরুরি</h3>
+<ul>
+  <li><code>routes/api.php</code>-তে মাত্র ২টি endpoint আছে (টাস্কের তালিকা ও টাস্ক তৈরি)।</li>
+  <li>Project, section, comment, user ও time entry-র পূর্ণাঙ্গ REST API এবং তার ডকুমেন্টেশন লাগবে।</li>
+  <li>মোবাইল অ্যাপ বা ইন্টিগ্রেশন বানাতে হলে এটি ছাড়া চলবে না।</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>৪. ইন্টিগ্রেশন</h3>
+<ul>
+  <li>Slack/Teams নোটিফিকেশন, Google Calendar sync, GitHub/GitLab লিংক, Google Drive/Dropbox অ্যাটাচমেন্ট এবং Zapier।</li>
+  <li>ইমেইল থেকে সরাসরি টাস্ক তৈরি (email-to-task)।</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>৫. ব্যবহারের অভিজ্ঞতা ও পারফরম্যান্স</h3>
+<ul>
+  <li><code>company/projects/show.blade.php</code> একটাই ফাইল, যার দৈর্ঘ্য <b>২৮৮০ লাইন</b>। এটি রক্ষণাবেক্ষণ করা কঠিন, পেজ লোডও ভারী।</li>
+  <li>ClickUp-এর মতো দ্রুত অভিজ্ঞতার জন্য task panel, board drag-drop ও inline edit-এর মতো ইন্টারঅ্যাকটিভ অংশগুলো <b>Vue/React বা Livewire কম্পোনেন্টে</b> নেওয়া উচিত। এখন এগুলো Alpine + Blade দিয়ে চলছে।</li>
+  <li>কীবোর্ড শর্টকাট, একসাথে অনেক টাস্ক এডিট (bulk edit), সেভ করা ফিল্টার/ভিউ এবং "Me mode" লাগবে।</li>
+  <li><b>মোবাইল-উপযোগী ডিজাইন বা PWA</b>। পরে নেটিভ অ্যাপ।</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>৬. ClickUp ধাঁচের বাড়তি ফিচার</h3>
+<ul>
+  <li><b>ট্যাগ/লেবেল</b> (আলাদা tag টেবিল চোখে পড়েনি)</li>
+  <li><b>স্প্রিন্ট/Agile:</b> story point, sprint, burndown chart</li>
+  <li><b>Docs/Wiki</b>, যেখানে একসাথে কয়েকজন রিয়েল-টাইমে এডিট করতে পারবে (TeamDoc আছে, তবে সাধারণ মানের)</li>
+  <li><b>হোয়াইটবোর্ড/মাইন্ড ম্যাপ</b> এবং <b>চ্যাট ভিউ</b></li>
+  <li><b>AI ফিচার:</b> টাস্কের সারাংশ, স্বয়ংক্রিয়ভাবে subtask তৈরি, স্মার্ট সার্চ</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>৭. মান ও স্কেল</h3>
+<ul>
+  <li>টেস্ট খুব কম, Feature test মাত্র ৫-৬টি। বিলিং ও পারমিশনের মতো গুরুত্বপূর্ণ অংশে টেস্ট বাড়াতে হবে।</li>
+  <li>ডেটাবেস ইনডেক্স, কোয়েরি ক্যাশিং এবং queue worker (Horizon) মনিটরিং লাগবে।</li>
+  <li>Full-text search-এর জন্য Meilisearch/Scout লাগবে। ডেটা বাড়লে বর্তমান global search ধীর হয়ে যাবে।</li>
+  <li>Activity log কতদিন রাখা হবে তার নিয়ম এবং audit export লাগবে।</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>অগ্রাধিকারের ক্রম (প্রস্তাব)</h2>
+<table>
+  <tr><th>#</th><th>কাজ</th><th>কেন</th></tr>
+  <tr><td>১</td><td>SoftDeletes + আর্কাইভ + 2FA</td><td>কাজ ছোট, কিন্তু ঝুঁকি কমায়</td></tr>
+  <tr><td>২</td><td>বিলিং ও প্ল্যান সিস্টেম</td><td>SaaS হিসেবে বিক্রি করতে হলে এটি লাগবেই</td></tr>
+  <tr><td>৩</td><td>পূর্ণাঙ্গ REST API + Slack/Google Calendar ইন্টিগ্রেশন</td><td>ইকোসিস্টেম ও মোবাইল অ্যাপের ভিত্তি</td></tr>
+  <tr><td>৪</td><td>Task panel ও board-এর ফ্রন্টএন্ড রিফ্যাক্টর</td><td>গতি ও ব্যবহারের অভিজ্ঞতা</td></tr>
+  <tr><td>৫</td><td>ট্যাগ, স্প্রিন্ট, AI</td><td>প্রতিযোগিতায় এগিয়ে থাকা</td></tr>
+</table>
+</div>
+
+<h2>কাজের ভাগ ও সময়ের হিসাব</h2>
+<div class="callout">ধরে নেওয়া হয়েছে কাজ করবেন <b>১ জন অভিজ্ঞ Laravel ডেভেলপার</b>, আর <b>১ দিন = ৮ ঘণ্টা</b>। সময়গুলো আনুমানিক। কোডবেসের বর্তমান অবস্থা দেখে হিসাব করা হয়েছে।</div>
+
+<div class="section">
+<h3>১. SoftDeletes + আর্কাইভ + 2FA (মোট ৮ দিন)</h3>
+<table>
+  <tr><th>#</th><th>সাব-টাস্ক</th><th>সময়</th></tr>
+  <tr><td>১.১</td><td>Task, Project, Section, Comment, Attachment, Goal, Portfolio মডেলে SoftDeletes ও migration যোগ</td><td>১ দিন</td></tr>
+  <tr><td>১.২</td><td>সব query, relationship ও route model binding যাচাই, যেখানে দরকার <code>withTrashed()</code></td><td>১ দিন</td></tr>
+  <tr><td>১.৩</td><td>Trash পেজ: restore ও স্থায়ী delete, ৩০ দিন পর নিজে থেকে মুছে ফেলার scheduled job</td><td>১.৫ দিন</td></tr>
+  <tr><td>১.৪</td><td>Project ও Task আর্কাইভ (<code>archived_at</code>), আর্কাইভ ফিল্টার, আর্কাইভ করা জিনিস শুধু পড়া যাবে</td><td>১.৫ দিন</td></tr>
+  <tr><td>১.৫</td><td>2FA (TOTP): QR কোড, recovery code, লগইনের সময় কোড যাচাই</td><td>২ দিন</td></tr>
+  <tr><td>১.৬</td><td>অ্যাডমিন চাইলে পুরো workspace-এ 2FA বাধ্যতামূলক করার অপশন</td><td>০.৫ দিন</td></tr>
+  <tr><td>১.৭</td><td>Feature test</td><td>০.৫ দিন</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h3>২. বিলিং ও প্ল্যান সিস্টেম (মোট ১৫ দিন)</h3>
+<table>
+  <tr><th>#</th><th>সাব-টাস্ক</th><th>সময়</th></tr>
+  <tr><td>২.১</td><td><code>plans</code> টেবিল: ফিচার ও সীমা (seat, project, storage)</td><td>১ দিন</td></tr>
+  <tr><td>২.২</td><td>পেমেন্ট গেটওয়ে সেটআপ (Stripe হলে Laravel Cashier), Company-কে billable করা</td><td>১.৫ দিন</td></tr>
+  <tr><td>২.৩</td><td>Pricing পেজ, checkout, প্ল্যান upgrade/downgrade, cancel</td><td>২.৫ দিন</td></tr>
+  <tr><td>২.৪</td><td>পেমেন্ট webhook: সফল বা ব্যর্থ পেমেন্ট, subscription আপডেট</td><td>১.৫ দিন</td></tr>
+  <tr><td>২.৫</td><td>১৪ দিনের trial, trial শেষ হলে কী হবে</td><td>১ দিন</td></tr>
+  <tr><td>২.৬</td><td>প্ল্যান অনুযায়ী ফিচার লক (middleware/Gate) এবং UI-তে লক চিহ্ন</td><td>২ দিন</td></tr>
+  <tr><td>২.৭</td><td>Seat limit: সীমা পার হলে invitation পাঠানো আটকানো</td><td>১ দিন</td></tr>
+  <tr><td>২.৮</td><td>Invoice ও বিলিং হিস্টোরি পেজ</td><td>১ দিন</td></tr>
+  <tr><td>২.৯</td><td>Superadmin: প্ল্যান ম্যানেজ, কোন কোম্পানি কোন প্ল্যানে আছে দেখা</td><td>১.৫ দিন</td></tr>
+  <tr><td>২.১০</td><td>Feature test</td><td>২ দিন</td></tr>
+</table>
+<p style="font-size:10pt;color:#6b7280">নোট: বাংলাদেশি মার্চেন্ট হিসেবে Stripe সরাসরি পাওয়া যায় না। দেশি গ্রাহকের জন্য SSLCommerz বা bKash, আর বিদেশি গ্রাহকের জন্য Paddle বা LemonSqueezy বিবেচনা করুন। গেটওয়ে বদলালে ২.২ ও ২.৪-এর সময় কিছুটা বাড়তে পারে।</p>
+</div>
+
+<div class="section">
+<h3>৩. পূর্ণাঙ্গ REST API + Slack/Google Calendar ইন্টিগ্রেশন (মোট ১৮ দিন)</h3>
+<table>
+  <tr><th>#</th><th>সাব-টাস্ক</th><th>সময়</th></tr>
+  <tr><td>৩.১</td><td>API-এর ভিত্তি: token auth পর্যালোচনা, rate limit, একই ধরনের error format</td><td>১ দিন</td></tr>
+  <tr><td>৩.২</td><td>Projects API (CRUD) ও API Resource</td><td>১.৫ দিন</td></tr>
+  <tr><td>৩.৩</td><td>Sections ও Tasks-এর পূর্ণ API (update, delete, assign, status)</td><td>২ দিন</td></tr>
+  <tr><td>৩.৪</td><td>Comments, attachments ও followers API</td><td>১.৫ দিন</td></tr>
+  <tr><td>৩.৫</td><td>Users/Teams (পড়া) ও Time entries (CRUD) API</td><td>১.৫ দিন</td></tr>
+  <tr><td>৩.৬</td><td>প্রতিটি endpoint-এ permission ও tenant isolation যাচাই, সাথে test</td><td>২ দিন</td></tr>
+  <tr><td>৩.৭</td><td>API ডকুমেন্টেশন (Scribe বা OpenAPI)</td><td>১ দিন</td></tr>
+  <tr><td>৩.৮</td><td>Slack: অ্যাপ ইনস্টল (OAuth), চ্যানেল বাছাই, নোটিফিকেশন পাঠানো</td><td>৩ দিন</td></tr>
+  <tr><td>৩.৯</td><td>Google Calendar: OAuth, টাস্কের due date থেকে event তৈরি, আপডেট ও ডিলিট sync</td><td>৩.৫ দিন</td></tr>
+  <tr><td>৩.১০</td><td>Integration সেটিংস পেজ</td><td>১ দিন</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h3>৪. Task panel ও board-এর ফ্রন্টএন্ড রিফ্যাক্টর (মোট ১৬ দিন)</h3>
+<table>
+  <tr><th>#</th><th>সাব-টাস্ক</th><th>সময়</th></tr>
+  <tr><td>৪.১</td><td>২৮৮০ লাইনের <code>show.blade.php</code> ছোট ছোট partial ও component-এ ভাগ করা</td><td>২ দিন</td></tr>
+  <tr><td>৪.২</td><td>Livewire বা Vue বাছাই ও সেটআপ (Blade-এর সাথে মানানসই বলে Livewire প্রস্তাবিত)</td><td>১ দিন</td></tr>
+  <tr><td>৪.৩</td><td>Task detail panel নতুন component হিসেবে</td><td>৩ দিন</td></tr>
+  <tr><td>৪.৪</td><td>Board drag-drop component, সার্ভারের উত্তরের অপেক্ষা ছাড়াই সাথে সাথে UI আপডেট</td><td>২.৫ দিন</td></tr>
+  <tr><td>৪.৫</td><td>List view-তে inline edit (নাম, assignee, তারিখ, priority)</td><td>২.৫ দিন</td></tr>
+  <tr><td>৪.৬</td><td>Bulk edit: একসাথে অনেক টাস্ক বাছাই করে status, assignee, তারিখ বদলানো বা ডিলিট</td><td>১.৫ দিন</td></tr>
+  <tr><td>৪.৭</td><td>কীবোর্ড শর্টকাট</td><td>১ দিন</td></tr>
+  <tr><td>৪.৮</td><td>ফিল্টার ও ভিউ সেভ করে রাখা</td><td>১.৫ দিন</td></tr>
+  <tr><td>৪.৯</td><td>টাস্ক lazy loading/pagination এবং N+1 query ঠিক করা</td><td>১ দিন</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h3>৫. ট্যাগ, স্প্রিন্ট, AI (মোট ১৬ দিন)</h3>
+<table>
+  <tr><th>#</th><th>সাব-টাস্ক</th><th>সময়</th></tr>
+  <tr><td>৫.১</td><td><code>tags</code> ও <code>task_tag</code> টেবিল, ট্যাগ তৈরি/এডিট, রং</td><td>১ দিন</td></tr>
+  <tr><td>৫.২</td><td>টাস্কে ট্যাগ লাগানোর UI, ট্যাগ দিয়ে ফিল্টার</td><td>১.৫ দিন</td></tr>
+  <tr><td>৫.৩</td><td><code>sprints</code> টেবিল, টাস্কে story point</td><td>১ দিন</td></tr>
+  <tr><td>৫.৪</td><td>Sprint planning পেজ: backlog থেকে sprint-এ নেওয়া, sprint শুরু ও শেষ, বাকি কাজ পরের sprint-এ নেওয়া</td><td>৩ দিন</td></tr>
+  <tr><td>৫.৫</td><td>Burndown chart</td><td>১.৫ দিন</td></tr>
+  <tr><td>৫.৬</td><td>AI সার্ভিস লেয়ার (Claude API), API key সেটিংস, ব্যবহারের সীমা</td><td>১.৫ দিন</td></tr>
+  <tr><td>৫.৭</td><td>AI দিয়ে টাস্কের সারাংশ (কমেন্ট ও অ্যাক্টিভিটি থেকে)</td><td>১.৫ দিন</td></tr>
+  <tr><td>৫.৮</td><td>টাস্কের বিবরণ থেকে AI দিয়ে subtask তৈরি</td><td>১.৫ দিন</td></tr>
+  <tr><td>৫.৯</td><td>AI স্মার্ট সার্চ (সাধারণ ভাষায় লিখলে ফিল্টারে রূপান্তর)</td><td>২.৫ দিন</td></tr>
+  <tr><td>৫.১০</td><td>Feature test</td><td>১ দিন</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>মোট সময়</h2>
+<table>
+  <tr><th>ধাপ</th><th>সময় (১ জন ডেভেলপার)</th></tr>
+  <tr><td>১. SoftDeletes + আর্কাইভ + 2FA</td><td>৮ দিন</td></tr>
+  <tr><td>২. বিলিং ও প্ল্যান সিস্টেম</td><td>১৫ দিন</td></tr>
+  <tr><td>৩. REST API + ইন্টিগ্রেশন</td><td>১৮ দিন</td></tr>
+  <tr><td>৪. ফ্রন্টএন্ড রিফ্যাক্টর</td><td>১৬ দিন</td></tr>
+  <tr><td>৫. ট্যাগ, স্প্রিন্ট, AI</td><td>১৬ দিন</td></tr>
+  <tr><th>মোট</th><th>৭৩ কর্মদিবস (প্রায় সাড়ে ৩ মাস)</th></tr>
+</table>
+<div class="callout">বাগ ফিক্স, রিভিউ আর অপ্রত্যাশিত কাজের জন্য <b>২০% বাড়তি সময়</b> রাখলে মোট দাঁড়ায় প্রায় <b>৮৮ কর্মদিবস (৪ মাসের একটু বেশি)</b>। ২ জন ডেভেলপার থাকলে ধাপ ৩ ও ৪ একসাথে চালানো যায়, তখন প্রায় <b>২.৫ মাসে</b> শেষ করা সম্ভব।</div>
+</div>
+
+</body>
+</html>

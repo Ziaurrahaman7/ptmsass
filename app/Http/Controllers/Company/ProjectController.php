@@ -49,7 +49,7 @@ class ProjectController extends Controller
             'status'      => 'required|in:planning,in_progress,on_hold,completed',
             'start_date'  => 'nullable|date',
             'due_date'    => 'nullable|date|after_or_equal:start_date',
-            'template_id' => 'nullable|exists:projects,id',
+            'template_id' => 'nullable|exists:projects,id,deleted_at,NULL',
         ]);
 
         $template = null;

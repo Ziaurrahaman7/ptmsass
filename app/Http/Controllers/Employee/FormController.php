@@ -36,7 +36,7 @@ class FormController extends Controller
         $companyId = (int) auth()->user()->company_id;
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'project_id' => 'required|exists:projects,id',
+            'project_id' => 'required|exists:projects,id,deleted_at,NULL',
         ]);
         $project = Project::query()
             ->where('company_id', $companyId)

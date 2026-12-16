@@ -205,6 +205,17 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                             Export tasks (CSV)
                         </a>
+                        @if(auth()->user()->hasPermission('project.delete'))
+                        <div style="border-top:1px solid var(--border); margin:6px 2px;"></div>
+                        <form method="POST" action="{{ route('company.projects.destroy', [$slug, $project]) }}"
+                              onsubmit="return confirm('Delete this project? It moves to Trash with its tasks and can be restored for {{ \App\Support\Trash::RETENTION_DAYS }} days.')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="proj-opt-item" style="color:var(--danger);">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--danger);"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                                Delete project
+                            </button>
+                        </form>
+                        @endif
                     </div>
                 </div>
 

@@ -23,6 +23,9 @@ class AdminRoutePermissions
             'company.integrations.*' => 'integration.manage',
             'company.security.*' => 'settings.manage',
             'company.priorities.*' => 'priority.manage',
+            // Order matters: the first matching pattern wins.
+            'company.trash.destroy' => 'settings.manage',
+            'company.trash.*' => 'project.delete',
             'company.insights.*' => 'insight.view',
             'company.portfolios.*' => 'portfolio.manage',
             'company.goals.*' => 'goal.manage',

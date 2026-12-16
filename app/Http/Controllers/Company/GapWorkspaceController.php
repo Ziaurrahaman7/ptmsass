@@ -57,7 +57,7 @@ class GapWorkspaceController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('template.manage'), 403);
         abort_if((int) $template->company_id !== $this->companyId(), 403);
-        $data = $request->validate(['project_id' => 'required|exists:projects,id']);
+        $data = $request->validate(['project_id' => 'required|exists:projects,id,deleted_at,NULL']);
         $project = Project::query()->where('company_id', $this->companyId())->findOrFail($data['project_id']);
         $this->authorize('createTasks', $project);
         $service->apply($template, $project, auth()->user());
@@ -79,7 +79,7 @@ class GapWorkspaceController extends Controller
         abort_unless(auth()->user()->hasPermission('form.manage'), 403);
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'project_id' => 'required|exists:projects,id',
+            'project_id' => 'required|exists:projects,id,deleted_at,NULL',
         ]);
         $project = Project::query()->where('company_id', $this->companyId())->findOrFail($data['project_id']);
         ProjectForm::create([
@@ -114,7 +114,7 @@ class GapWorkspaceController extends Controller
         abort_unless(auth()->user()->hasPermission('rule.manage'), 403);
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'project_id' => 'nullable|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id,deleted_at,NULL',
             'trigger' => 'required|in:task.created,task.status_changed',
             'condition_status' => 'nullable|string',
             'action_status' => 'nullable|string',

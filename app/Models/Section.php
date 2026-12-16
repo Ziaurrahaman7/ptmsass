@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Section extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'company_id', 'project_id', 'name', 'position',
     ];
@@ -29,5 +32,16 @@ class Section extends Model
     public function tasks()
     {
         return $this->hasMany(Task::class);
+    }
+
+    protected static function booted(): void
+    {
+        // Same as before soft deletes (the FK's nullOnDelete): deleting a
+        // section on its own moves its tasks out of it instead of hiding them.
+        // A section trashed together with its project is updated in bulk and
+        // does not run this, so the project restores with its sections intact.
+        static::deleting(function (Section $section) {
+            Task::where('section_id', $section->id)->update(['section_id' => null]);
+        });
     }
 }

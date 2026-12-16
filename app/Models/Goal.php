@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Goal extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'company_id', 'owner_id', 'team_id', 'parent_goal_id',
         'title', 'description', 'scope', 'status', 'progress_mode',
@@ -67,5 +70,14 @@ class Goal extends Model
             'done'      => '#7c3aed',
             default     => '#6b7385',
         };
+    }
+
+    protected static function booted(): void
+    {
+        // Same as before soft deletes (the FK's nullOnDelete): sub-goals of a
+        // deleted goal become top-level goals instead of disappearing.
+        static::deleting(function (Goal $goal) {
+            static::where('parent_goal_id', $goal->id)->update(['parent_goal_id' => null]);
+        });
     }
 }

@@ -15,7 +15,6 @@ use App\Services\AutomationEngine;
 use App\Services\TaskAttachmentIntake;
 use App\Services\WorkspaceNotifier;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class TaskController extends Controller
 {
@@ -81,9 +80,9 @@ class TaskController extends Controller
     public function storeFromIndex(Request $request, string $slug)
     {
         $data = $request->validate([
-            'parent_task_id' => 'nullable|exists:tasks,id',
-            'project_id'  => ['required', 'exists:projects,id'],
-            'section_id'  => 'nullable|exists:sections,id',
+            'parent_task_id' => 'nullable|exists:tasks,id,deleted_at,NULL',
+            'project_id'  => ['required', 'exists:projects,id,deleted_at,NULL'],
+            'section_id'  => 'nullable|exists:sections,id,deleted_at,NULL',
             'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
             'status'      => 'required|in:todo,in_progress,in_review,done',
@@ -139,8 +138,8 @@ class TaskController extends Controller
         abort_if($project->company_id !== $this->companyId(), 403);
 
         $data = $request->validate([
-            'parent_task_id' => 'nullable|exists:tasks,id',
-            'section_id'  => 'nullable|exists:sections,id',
+            'parent_task_id' => 'nullable|exists:tasks,id,deleted_at,NULL',
+            'section_id'  => 'nullable|exists:sections,id,deleted_at,NULL',
             'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
             'status'      => 'required|in:todo,in_progress,in_review,done',
@@ -197,7 +196,7 @@ class TaskController extends Controller
         $data = $request->validate([
             'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
-            'section_id'  => 'nullable|exists:sections,id',
+            'section_id'  => 'nullable|exists:sections,id,deleted_at,NULL',
             'status'      => 'required|in:todo,in_progress,in_review,done',
             'priority'    => 'required|' . $this->priorityRule(),
             'assigned_to' => 'nullable|exists:users,id',
@@ -310,7 +309,7 @@ class TaskController extends Controller
 
         $data = $request->validate([
             'title'      => 'required|string|max:255',
-            'section_id' => 'nullable|exists:sections,id',
+            'section_id' => 'nullable|exists:sections,id,deleted_at,NULL',
         ]);
 
         Task::create([
@@ -335,7 +334,7 @@ class TaskController extends Controller
         abort_if($project->company_id !== $this->companyId(), 403);
 
         $data = $request->validate([
-            'section_id'  => 'nullable|exists:sections,id',
+            'section_id'  => 'nullable|exists:sections,id,deleted_at,NULL',
             'task_ids'    => 'required|array',
             'task_ids.*'  => 'integer',
         ]);
@@ -395,7 +394,7 @@ class TaskController extends Controller
             'start_date'  => 'sometimes|nullable|date',
             'due_date'    => 'sometimes|nullable|date',
             'list_group'  => 'sometimes|nullable|in:recent,later',
-            'section_id'  => 'sometimes|nullable|exists:sections,id',
+            'section_id'  => 'sometimes|nullable|exists:sections,id,deleted_at,NULL',
             'estimated_minutes' => 'sometimes|nullable|integer|min:0|max:59999',
             'assignees'   => 'sometimes|array',
             'assignees.*' => 'exists:users,id',
@@ -550,11 +549,8 @@ class TaskController extends Controller
     {
         abort_if($attachment->task->company_id !== $this->companyId(), 403);
 
-        // Delete file from storage
-        if (Storage::disk('public')->exists($attachment->file_path)) {
-            Storage::disk('public')->delete($attachment->file_path);
-        }
-
+        // Soft delete: the file stays on disk so the attachment can be restored
+        // from Trash. TaskAttachment removes the file on a permanent delete.
         $attachment->delete();
 
         if (request()->expectsJson()) {
@@ -627,7 +623,7 @@ class TaskController extends Controller
         abort_if($task->company_id !== $this->companyId(), 403);
 
         $data = $request->validate([
-            'depends_on_task_id' => 'required|integer|exists:tasks,id',
+            'depends_on_task_id' => 'required|integer|exists:tasks,id,deleted_at,NULL',
             'type'               => 'sometimes|in:FS,SS,FF,SF',
         ]);
 
@@ -715,7 +711,7 @@ class TaskController extends Controller
     public function attachProject(Request $request, string $slug, Task $task)
     {
         $this->authorize('update', $task);
-        $data = $request->validate(['project_id' => 'required|exists:projects,id']);
+        $data = $request->validate(['project_id' => 'required|exists:projects,id,deleted_at,NULL']);
         $project = Project::query()->where('company_id', $this->companyId())->findOrFail($data['project_id']);
         $this->authorize('view', $project);
         $task->projects()->syncWithoutDetaching([$project->id]);

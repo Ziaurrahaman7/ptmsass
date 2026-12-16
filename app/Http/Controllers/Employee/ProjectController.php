@@ -102,7 +102,7 @@ class ProjectController extends Controller
         $priorityRule = 'in:'.Priority::forCompany($companyId)->pluck('slug')->implode(',');
 
         $data = $request->validate([
-            'section_id'  => 'nullable|exists:sections,id',
+            'section_id'  => 'nullable|exists:sections,id,deleted_at,NULL',
             'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
             'status'      => 'nullable|in:todo,in_progress,in_review,done',

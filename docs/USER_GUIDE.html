@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTM SaaS — User Guide</title>
+<style>
+:root {
+  --bg:#0b0f14; --card:#141c27; --text:#e7edf4; --muted:#8b98a8;
+  --accent:#22d3ee; --accent2:#a78bfa; --border:#243044;
+  --feedback:#1a2420; --feedback-border:#2d4a3a;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height:1.65; }
+.layout { display:grid; grid-template-columns: 260px 1fr; min-height:100vh; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.toc { display:none; } }
+nav.toc {
+  position: sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:1.25rem 1rem; border-right:1px solid var(--border); background:#0d1218;
+}
+nav.toc h2 { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin:0 0 10px; }
+nav.toc a { display:block; font-size:0.85rem; color:var(--muted); text-decoration:none; padding:6px 8px; border-radius:6px; }
+nav.toc a:hover { color:var(--accent); background:rgba(34,211,238,0.08); }
+main { padding:2rem 2.5rem 4rem; max-width: 980px; }
+.hero {
+  padding:1.5rem 1.75rem; border-radius:14px; margin-bottom:2rem;
+  background: linear-gradient(135deg, rgba(34,211,238,0.12), rgba(167,139,250,0.08));
+  border:1px solid rgba(34,211,238,0.25);
+}
+.hero h1 { margin:0 0 8px; font-size:1.65rem; letter-spacing:-0.02em; }
+.hero p { margin:4px 0; color:var(--muted); font-size:0.95rem; }
+.badge { display:inline-block; font-size:10px; font-family:Consolas,monospace; padding:3px 8px; border-radius:6px;
+  background:rgba(167,139,250,0.15); color:#c4b5fd; border:1px solid rgba(167,139,250,0.35); margin-right:6px; }
+h2 { font-size:1.3rem; color:var(--accent); margin-top:2.5rem; padding-bottom:0.35rem; border-bottom:1px solid var(--border); }
+h2.role-super { color:#f472b6; }
+h2.role-admin { color:#a78bfa; }
+h2.role-emp { color:#22d3ee; }
+h2.role-client { color:#4ade80; }
+h3 { font-size:1.05rem; color:var(--muted); margin-top:1.5rem; }
+p { margin:0.6rem 0; }
+table { width:100%; border-collapse:collapse; margin:1rem 0 1.5rem; font-size:0.88rem; background:var(--card); border-radius:10px; overflow:hidden; }
+th, td { border:1px solid var(--border); padding:0.55rem 0.7rem; text-align:left; vertical-align:top; }
+th { background:rgba(34,211,238,0.1); color:var(--accent); font-weight:600; }
+th.feedback-col, td.feedback-col {
+  min-width:120px; background:var(--feedback); border-color:var(--feedback-border);
+  color:var(--muted); min-height:2.5em;
+}
+.feedback-hint { font-size:0.8rem; color:#4ade80; margin:-0.5rem 0 1rem; }
+tr:nth-child(even) td:not(.feedback-col) { background:rgba(255,255,255,0.02); }
+code { font-family:Consolas,monospace; font-size:0.86em; background:rgba(0,0,0,0.35); padding:0.12em 0.35em; border-radius:4px; }
+pre { background:#080c10; border:1px solid var(--border); border-radius:8px; padding:1rem; overflow-x:auto; }
+hr { border:none; border-top:1px solid var(--border); margin:2rem 0; }
+.footer { margin-top:2.5rem; font-size:0.85rem; color:var(--muted); font-style:italic; }
+@media print {
+  body { background:#fff; color:#111; }
+  nav.toc { display:none; }
+  .layout { display:block; }
+  td.feedback-col, th.feedback-col { background:#f5f5f5; min-height:48px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc"><h2>Contents</h2><a href="#শুরু-করার-আগে">শুরু করার আগে</a><a href="#১-superadmin-প্ল্যাটফর্ম-মালিক">১. Superadmin (প্ল্যাটফর্ম মালিক)</a><a href="#২-company-admin-ওয়ার্কস্পেস-মালিক">২. Company Admin (ওয়ার্কস্পেস মালিক)</a><a href="#৩-employee-টিম-মেম্বার">৩. Employee (টিম মেম্বার)</a><a href="#৪-client-গেস্ট-বাইরের-collaborator">৪. Client (গেস্ট / বাইরের collaborator)</a><a href="#৫-সবার-জন্য-common">৫. সবার জন্য common</a><a href="#৬-role-comparison-এক-নজরে">৬. Role comparison (এক নজরে)</a><a href="#৭-সমস্যা-হলে-quick-checks">৭. সমস্যা হলে (quick checks)</a><a href="#৮-training-checklist-সব-role">৮. Training checklist (সব role)</a></nav>
+<main>
+<div class="hero"><h1>PTM SaaS — সম্পূর্ণ User Guide</h1>
+<p><span class="badge">Feedback column</span> UAT / training notes in green cells</p></div>
+<p><strong>প্রজেক্ট:</strong> ptmsass (NeoIndex / আপনার company slug)</p>
+<p><strong>কার জন্য:</strong> Superadmin, Company Admin, Employee, Client</p>
+<p><strong>Feedback কলাম:</strong> UAT / training-এ মন্তব্য লিখতে — প্রিন্ট বা PDF-এ খালি ঘর রাখুন।</p>
+<hr>
+<h2 id="শুরু-করার-আগে" class="">শুরু করার আগে</h2>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>বিষয়</th>
+<th>বিবরণ</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>Login URL</td>
+<td>সবাই <code>https://your-domain/login</code> (লোকাল: <code>http://127.0.0.1:8000/login</code>)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>কোম্পানি slug</td>
+<td>URL-এ ব্যবহার হয়, যেমন <code>neoindexai</code></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>চার ধরনের account</td>
+<td>Superadmin (প্ল্যাটফর্ম), Company Admin, Employee, Client</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Company Admin ও Employee topbar-এ <strong>Ctrl+K</strong></td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<h3>লগইনের পর কোথায় যাবেন</h3>
+<table><thead><tr>
+<th>Role</th>
+<th>Default portal</th>
+</tr></thead><tbody>
+<tr>
+<td>Superadmin</td>
+<td><code>/superadmin/dashboard</code></td>
+</tr>
+<tr>
+<td>Company Admin</td>
+<td><code>/{slug}/admin/dashboard</code></td>
+</tr>
+<tr>
+<td>Employee</td>
+<td><code>/{slug}/dashboard</code></td>
+</tr>
+<tr>
+<td>Client</td>
+<td><code>/{slug}/client/dashboard</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="১-superadmin-প্ল্যাটফর্ম-মালিক" class="role-super">১. Superadmin (প্ল্যাটফর্ম মালিক)</h2>
+<p><strong>কাজের ধরন:</strong> সব <strong>company (tenant)</strong> পরিচালনা; কোনো কোম্পানির ভিতরে সাধারণ member হিসেবে প্রজেক্ট চালায় না।</p>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>এলাকা</th>
+<th>কী manage করবেন</th>
+<th>কীভাবে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Dashboard</td>
+<td>প্ল্যাটফর্ম ওভারভিউ</td>
+<td>Sidebar → Dashboard</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>Companies</td>
+<td>কোম্পানি তৈরি, এডিট, suspend</td>
+<td>Companies → Create / Edit / Toggle status</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>SMTP</td>
+<td>সব tenant-এর invite/mail</td>
+<td>SMTP → settings + test</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>Pusher</td>
+<td>Live notification (toast)</td>
+<td>Pusher → keys + test</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>5</td>
+<td>Users</td>
+<td>সরাসরি tenant task নয়</td>
+<td>Company তৈরির পর সেই company-র admin login ব্যবহার করে নিন</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<p><strong>নোট:</strong> Tenant-level Roles / Security / Integrations Superadmin মেনুতে নেই বা লুকানো — কোম্পানি ভিতরের কাজ <strong>Company Admin</strong> দিয়ে।</p>
+<hr>
+<h2 id="২-company-admin-ওয়ার্কস্পেস-মালিক" class="role-admin">২. Company Admin (ওয়ার্কস্পেস মালিক)</h2>
+<p><strong>Login:</strong> <code>/{slug}/admin/...</code></p>
+<p><strong>কাজ:</strong> পুরো কোম্পানি — projects, members, roles, reports, settings।</p>
+<h3>২.১ Sidebar ও daily work</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>মেনু</th>
+<th>কী করে</th>
+<th>কীভাবে manage</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Dashboard</td>
+<td>প্রজেক্ট/analytics overview</td>
+<td>Sidebar → Dashboard</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>My Tasks</td>
+<td>ব্যক্তিগত টাস্ক (Today/Upcoming/…)</td>
+<td>My Tasks; drag due date; quick add</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Inbox</td>
+<td>@mention, assign, comment notifications</td>
+<td>Bell বা Inbox; Mark read</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>Members</td>
+<td>invite, deactivate, pending invites</td>
+<td>Members → invite link; resend/revoke</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>5</td>
+<td>Roles</td>
+<td>custom role + permission tick</td>
+<td>Roles → New role → assign users</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>6</td>
+<td>Projects</td>
+<td>board, list, calendar, Gantt, workload</td>
+<td>Projects sidebar → open project</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>7</td>
+<td>Teams</td>
+<td>টিম ওভারভিউ, members</td>
+<td>Teams (permission <code>team.manage</code>)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>8</td>
+<td>Insights / Portfolios / Goals</td>
+<td>reporting &amp; planning</td>
+<td>Insights section (permission অনুযায়ী)</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<h3>২.২ Settings (permission চাই)</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>মেনু</th>
+<th>কী করে</th>
+<th>কীভাবে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Templates</td>
+<td>reusable task templates</td>
+<td>Settings → Templates → save → apply to project</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>Forms</td>
+<td>intake form (public link)</td>
+<td>Forms → create → share <code>/f/{token}</code></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rules</td>
+<td>simple automation</td>
+<td>Rules → trigger task created/status → action</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>Time</td>
+<td>নিজের time log</td>
+<td>Settings → Time (যদি <code>time.track</code>)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>5</td>
+<td>Timesheets</td>
+<td>employee time approve/reject</td>
+<td>Timesheets → week filter → Approve</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>6</td>
+<td>Reports</td>
+<td>task/time summary</td>
+<td>Reports → filter by project</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>7</td>
+<td>Priorities</td>
+<td>workspace priority labels</td>
+<td>Priorities → add/reorder</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<p><strong>সীমিত admin:</strong> Custom role দিলে শুধু tick করা মেনু দেখা যায় (<code>Roles</code> পেজ থেকে)।</p>
+<h3>২.৩ একটা Project manage (মূল কাজ)</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>কাজ</th>
+<th>কীভাবে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>প্রজেক্ট তৈরি</td>
+<td>Projects <strong>+</strong> বা Create</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>টাস্ক</td>
+<td>List/Board; task drawer; assignee, due, status</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sections / custom fields</td>
+<td>Project settings / columns</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>Share (members)</td>
+<td>Share → user → <strong>Viewer / Commenter / Editor / Admin</strong></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>5</td>
+<td>Clients</td>
+<td>Overview → Clients → <strong>View / Collaborate / Contribute / Approve</strong></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>6</td>
+<td>Client access বদল</td>
+<td>Client card-এ mode dropdown</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>7</td>
+<td>Multi-project task</td>
+<td>Task panel → link to another project</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>8</td>
+<td>Import/Export CSV</td>
+<td>Project menu (queued → Inbox)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>9</td>
+<td>Milestones, messages, resources</td>
+<td>Project tabs / settings</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<h3>২.৪ Members ও Roles workflow</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>ধাপ</th>
+<th>কাজ</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Members → invite (email + role)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>Invitee link থেকে password set</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Roles → employee/admin portal permissions</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>User-কে এক বা একাধিক role assign</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<p>বিস্তারিত permission: <code>docs/PERMISSIONS_GUIDE.md</code> বা <code>PERMISSIONS_GUIDE_BN.md</code></p>
+<hr>
+<h2 id="৩-employee-টিম-মেম্বার" class="role-emp">৩. Employee (টিম মেম্বার)</h2>
+<p><strong>Login:</strong> <code>/{slug}/...</code> (<strong>admin URL খুলবে না</strong>)</p>
+<h3>৩.১ Sidebar</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>মেনু</th>
+<th>কী করে</th>
+<th>কখন দেখা যায়</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Dashboard</td>
+<td>assigned work overview</td>
+<td>সবসময়</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>My Tasks</td>
+<td>আমার টাস্ক + personal task</td>
+<td>সবসময়</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Inbox</td>
+<td>notifications</td>
+<td>সবসময়</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>Invite members</td>
+<td>teammate invite</td>
+<td><code>member.invite</code> permission</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>5</td>
+<td>Teams</td>
+<td>টিম দেখা; Team Admin হলে manage</td>
+<td>সবসময় (manage = team admin)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>6</td>
+<td>Intake forms</td>
+<td>public form manage</td>
+<td><code>form.manage</code></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>7</td>
+<td>Time</td>
+<td>timer, manual log, timesheet</td>
+<td><code>time.track</code> (default Employee role-এ)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>8</td>
+<td>Projects</td>
+<td>শুধু <strong>member</strong> প্রজেক্ট</td>
+<td>sidebar list</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<h3>৩.২ প্রজেক্টে কাজ</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>Project role</th>
+<th>আপনি যা করতে পারেন</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>Viewer</td>
+<td>টাস্ক দেখা; edit/comment নয়</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Commenter</td>
+<td>দেখা + comment + file</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Editor</td>
+<td>টাস্ক create/edit</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>settings + members (প্রজেক্ট লেভেল)</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>কাজ</th>
+<th>কীভাবে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>টাস্ক খোলা</td>
+<td>Project list/board → row / drawer</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>Status / comment</td>
+<td>Panel বা inline</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Time log</td>
+<td>Task panel → Time link বা sidebar Time</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>নতুন প্রজেক্ট</td>
+<td><code>project.create</code> থাকলে sidebar <strong>+</strong></td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<p><strong>নোট:</strong> Share থেকে সরানো হলেও <strong>assigned</strong> টাস্ক My Tasks-এ থাকতে পারে; পুরো board নাও।</p>
+<h3>৩.৩ Team Admin (employee)</h3>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>কাজ</th>
+<th>কোথায়</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>Team name/description</td>
+<td><code>/{slug}/teams/{team}</code></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Member add/remove, role</td>
+<td>same page</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>অন্য টিম manage</td>
+<td>না (policy)</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="৪-client-গেস্ট-বাইরের-collaborator" class="role-client">৪. Client (গেস্ট / বাইরের collaborator)</h2>
+<p><strong>Login:</strong> <code>/{slug}/client/...</code></p>
+<p><strong>কাজ:</strong> শুধু <strong>যে প্রজেক্টে client হিসেবে যোগ</strong> সেগুলো।</p>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>এলাকা</th>
+<th>কী করে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Dashboard</td>
+<td>assigned projects summary</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>Inbox</td>
+<td>notifications</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Project</td>
+<td>task list (beautified client view)</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<h3>Access mode (Admin Project → Clients থেকে set)</h3>
+<table><thead><tr>
+<th>Mode</th>
+<th>দেখা</th>
+<th>Comment/file</th>
+<th>Edit/create task</th>
+<th>Approve</th>
+</tr></thead><tbody>
+<tr>
+<td>View</td>
+<td>হ্যাঁ</td>
+<td>না</td>
+<td>না</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Collaborate</td>
+<td>হ্যাঁ</td>
+<td>হ্যাঁ</td>
+<td>না</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Contribute</td>
+<td>হ্যাঁ</td>
+<td>হ্যাঁ</td>
+<td>হ্যাঁ</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Approve</td>
+<td>হ্যাঁ</td>
+<td>হ্যাঁ+</td>
+<td>contribute+</td>
+<td>হ্যাঁ</td>
+</tr>
+</tbody></table>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>#</th>
+<th>Client action</th>
+<th>কীভাবে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Comment</td>
+<td>Project → task → comment (collaborate+)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>2</td>
+<td>Attachment</td>
+<td>collaborate+</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>3</td>
+<td>Follow task</td>
+<td>collaborate+</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>4</td>
+<td>Status change</td>
+<td>contribute+ (যদি policy allow)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>5</td>
+<td>Approval decision</td>
+<td>approve mode</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<p>Clients <strong>Share</strong> list-এ add করা যায় না — শুধু <strong>Clients</strong> অংশ।</p>
+<hr>
+<h2 id="৫-সবার-জন্য-common" class="">৫. সবার জন্য common</h2>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>বিষয়</th>
+<th>কীভাবে</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>Profile</td>
+<td>Profile / account settings (auth routes)</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Logout</td>
+<td>Sidebar নিচে</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>@mention</td>
+<td>Comment box-এ <code>@</code> → teammate</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Task followers</td>
+<td>Task panel → follow</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Notifications email</td>
+<td>queue থেকে; Superadmin SMTP সঠিক হতে হবে</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="৬-role-comparison-এক-নজরে" class="">৬. Role comparison (এক নজরে)</h2>
+<table><thead><tr>
+<th>Capability</th>
+<th>Superadmin</th>
+<th>Co. Admin</th>
+<th>Employee</th>
+<th>Client</th>
+</tr></thead><tbody>
+<tr>
+<td>Manage companies (platform)</td>
+<td>হ্যাঁ</td>
+<td>না</td>
+<td>না</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Admin portal <code>/{slug}/admin</code></td>
+<td>না*</td>
+<td>হ্যাঁ</td>
+<td>না</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Employee portal</td>
+<td>না*</td>
+<td>না*</td>
+<td>হ্যাঁ</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Client portal</td>
+<td>না</td>
+<td>না</td>
+<td>না</td>
+<td>হ্যাঁ</td>
+</tr>
+<tr>
+<td>Create company projects</td>
+<td>না</td>
+<td>হ্যাঁ (permission)</td>
+<td>permission/project role</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Manage Roles/Members</td>
+<td>না</td>
+<td>হ্যাঁ (permission)</td>
+<td>invite only if ticked</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Time tracking</td>
+<td>না</td>
+<td>হ্যাঁ (tick)</td>
+<td>হ্যাঁ (default)</td>
+<td>না</td>
+</tr>
+<tr>
+<td>Timesheet review</td>
+<td>না</td>
+<td>হ্যাঁ (tick)</td>
+<td>না</td>
+<td>না</td>
+</tr>
+</tbody></table>
+<p>\*আলাদা user account নিলে employee/admin হিসেবে ঢুকতে পারেন।</p>
+<hr>
+<h2 id="৭-সমস্যা-হলে-quick-checks" class="">৭. সমস্যা হলে (quick checks)</h2>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>সমস্যা</th>
+<th>চেক করুন</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>403 on admin</td>
+<td><code>role</code> must be <code>company_admin</code></td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Employee admin খুলতে পারে না</td>
+<td>intentional — employee middleware</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>প্রজেক্ট দেখা যায় না</td>
+<td>Share-এ member আছে কিনা</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Client comment করতে পারে না</td>
+<td>access mode = collaborate+</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Mail/notification নেই</td>
+<td><code>.env</code>, queue worker, Superadmin SMTP/Pusher</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>নতুন route কাজ করে না</td>
+<td><code>php artisan route:clear</code> &amp; <code>view:clear</code></td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="৮-training-checklist-সব-role" class="">৮. Training checklist (সব role)</h2>
+<p class="feedback-hint">Feedback column: client/UAT notes here.</p>
+<table><thead><tr>
+<th>Role</th>
+<th>কমপক্ষে ১বার করে দেখুন</th>
+<th class="feedback-col">Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td>Superadmin</td>
+<td>১ company create + SMTP test</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Company Admin</td>
+<td>invite member, role tick, project share, client add</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Employee</td>
+<td>my tasks, ১ project editor, time log</td>
+<td class="feedback-col"> </td>
+</tr>
+<tr>
+<td>Client</td>
+<td>১ project view/collaborate, comment</td>
+<td class="feedback-col"> </td>
+</tr>
+</tbody></table>
+<hr>
+<p class="footer">সংস্করণ: codebase অনুযায়ী ptmsass। Permission বিস্তারিত: <code>PERMISSIONS_GUIDE</code>।</p>
+</main>
+</div>
+</body>
+</html>
