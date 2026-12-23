@@ -20,6 +20,7 @@ use App\Http\Controllers\Company\PortfolioController as CompanyPortfolioControll
 use App\Http\Controllers\Company\GoalController as CompanyGoalController;
 use App\Http\Controllers\Company\PriorityController as CompanyPriorityController;
 use App\Http\Controllers\Company\TrashController as CompanyTrashController;
+use App\Http\Controllers\Company\ArchiveController as CompanyArchiveController;
 use App\Http\Controllers\Company\MyTaskController as CompanyMyTaskController;
 use App\Http\Controllers\Company\SearchController as CompanySearchController;
 use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
@@ -256,6 +257,9 @@ Route::prefix('{slug}/admin')->name('company.')->middleware(['auth', 'company_ad
     Route::patch('priorities/reorder', [CompanyPriorityController::class, 'reorder'])->name('priorities.reorder');
     Route::patch('priorities/{priority}', [CompanyPriorityController::class, 'update'])->name('priorities.update');
     Route::delete('priorities/{priority}', [CompanyPriorityController::class, 'destroy'])->name('priorities.destroy');
+
+    // Archive
+    Route::get('archive', [CompanyArchiveController::class, 'index'])->name('archive.index');
 
     // Trash
     Route::get('trash', [CompanyTrashController::class, 'index'])->name('trash.index');

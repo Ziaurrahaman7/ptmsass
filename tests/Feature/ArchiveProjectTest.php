@@ -40,6 +40,27 @@ class ArchiveProjectTest extends TestCase
             ->assertSee('acme project');
     }
 
+    public function test_archive_page_lists_only_archived_projects_of_own_company(): void
+    {
+        $w = $this->workspace('acme');
+        $other = $this->workspace('other');
+        $other['project']->update(['archived_at' => now()]);
+
+        $this->actingAs($w['admin'])
+            ->get(route('company.archive.index', $w['company']->slug))
+            ->assertOk()
+            ->assertViewHas('projects', fn ($p) => $p->total() === 0)
+            ->assertSee('No archived projects.');
+
+        $this->archive($w);
+
+        $this->actingAs($w['admin'])
+            ->get(route('company.archive.index', $w['company']->slug))
+            ->assertOk()
+            ->assertViewHas('projects', fn ($p) => $p->pluck('id')->all() === [$w['project']->id])
+            ->assertSee('Unarchive');
+    }
+
     public function test_archived_project_page_still_opens_with_banner(): void
     {
         $w = $this->workspace('acme');

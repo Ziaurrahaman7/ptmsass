@@ -26,6 +26,7 @@ class AdminRoutePermissions
             // Order matters: the first matching pattern wins.
             'company.trash.destroy' => 'settings.manage',
             'company.trash.*' => 'project.delete',
+            'company.archive.*' => 'project.view',
             'company.insights.*' => 'insight.view',
             'company.portfolios.*' => 'portfolio.manage',
             'company.goals.*' => 'goal.manage',

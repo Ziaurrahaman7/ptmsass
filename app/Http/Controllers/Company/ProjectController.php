@@ -179,7 +179,7 @@ class ProjectController extends Controller
         $project->update(['archived_at' => now()]);
 
         return redirect()->route('company.projects.index', $slug)
-            ->with('success', '"'.$project->name.'" archived. Find it under Archived on the Projects page.');
+            ->with('success', '"'.$project->name.'" archived. Find it under Archive in the sidebar.');
     }
 
     public function unarchive(string $slug, Project $project)

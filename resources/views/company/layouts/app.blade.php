@@ -246,6 +246,12 @@
                 Priorities
             </a>
             @endif
+            @if($adminCan('project.view'))
+            <a href="{{ route('company.archive.index', $slug) }}" class="ptm-nav-link {{ request()->routeIs('company.archive.*') ? 'active' : '' }}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 002 2h12a2 2 0 002-2V8"/><path d="M10 12h4"/></svg>
+                Archive
+            </a>
+            @endif
             @if($adminCan('project.delete'))
             <a href="{{ route('company.trash.index', $slug) }}" class="ptm-nav-link {{ request()->routeIs('company.trash.*') ? 'active' : '' }}">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
