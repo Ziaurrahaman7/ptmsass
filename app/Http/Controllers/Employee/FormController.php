@@ -20,7 +20,7 @@ class FormController extends Controller
             ->with('project')
             ->latest()
             ->get();
-        $projects = Project::query()
+        $projects = Project::query()->notArchived()
             ->where('company_id', $companyId)
             ->where('is_template', false)
             ->orderBy('name')
@@ -38,7 +38,7 @@ class FormController extends Controller
             'name' => 'required|string|max:255',
             'project_id' => 'required|exists:projects,id,deleted_at,NULL',
         ]);
-        $project = Project::query()
+        $project = Project::query()->notArchived()
             ->where('company_id', $companyId)
             ->findOrFail($data['project_id']);
 

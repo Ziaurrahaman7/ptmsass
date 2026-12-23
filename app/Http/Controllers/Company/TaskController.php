@@ -61,7 +61,7 @@ class TaskController extends Controller
         if ($request->filled('project'))  $query->where('project_id', $request->project);
 
         $tasks    = $query->latest()->paginate(20)->withQueryString();
-        $projects = Project::where('company_id', $this->companyId())->orderBy('name')->get();
+        $projects = Project::notArchived()->where('company_id', $this->companyId())->orderBy('name')->get();
         $members  = auth()->user()->company->users()->where('is_active', true)->get();
 
         return view('company.tasks.index', compact('tasks', 'projects', 'members', 'slug'));

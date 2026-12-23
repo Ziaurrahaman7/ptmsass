@@ -27,7 +27,7 @@ class TeamController extends Controller
 
         $memberIds = $members->pluck('id')->toArray();
 
-        $projects = Project::where('company_id', $this->companyId())
+        $projects = Project::notArchived()->where('company_id', $this->companyId())
             ->withCount('tasks')
             ->with(['tasks.assignee:id,name,is_active', 'tasks.assignees:id,name,is_active'])
             ->orderBy('name')

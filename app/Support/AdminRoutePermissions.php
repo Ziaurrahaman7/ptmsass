@@ -44,6 +44,8 @@ class AdminRoutePermissions
             'company.projects.goal' => 'project.edit',
             'company.projects.color-icon' => 'project.edit',
             'company.projects.favorite' => 'project.view',
+            'company.projects.archive' => 'project.edit',
+            'company.projects.unarchive' => 'project.edit',
             'company.projects.duplicate' => 'project.create',
             'company.projects.save-as-template' => 'template.manage',
             'company.projects.status-updates.store' => 'project.edit',

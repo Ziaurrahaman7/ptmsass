@@ -13,6 +13,7 @@ class ProcessRecurringTasks implements ShouldQueue
     public function handle(): void
     {
         $tasks = Task::query()
+            ->notInArchivedProject()
             ->whereNotNull('recurrence')
             ->where('status', 'done')
             ->whereNotNull('due_date')

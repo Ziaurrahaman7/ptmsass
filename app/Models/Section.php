@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\GuardsArchivedProject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Section extends Model
 {
-    use SoftDeletes;
+    use GuardsArchivedProject, SoftDeletes;
 
     protected $fillable = [
         'company_id', 'project_id', 'name', 'position',
@@ -43,5 +44,10 @@ class Section extends Model
         static::deleting(function (Section $section) {
             Task::where('section_id', $section->id)->update(['section_id' => null]);
         });
+    }
+
+    public function archivedGuardProjectIds(): array
+    {
+        return [$this->project_id];
     }
 }

@@ -25,7 +25,7 @@ class GapWorkspaceController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('template.manage'), 403);
         $templates = TaskTemplate::query()->where('company_id', $this->companyId())->latest()->get();
-        $projects = Project::query()->where('company_id', $this->companyId())->where('is_template', false)->orderBy('name')->get();
+        $projects = Project::query()->notArchived()->where('company_id', $this->companyId())->where('is_template', false)->orderBy('name')->get();
 
         return view('company.gap.templates', compact('templates', 'projects'));
     }
@@ -69,7 +69,7 @@ class GapWorkspaceController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('form.manage'), 403);
         $forms = ProjectForm::query()->where('company_id', $this->companyId())->with('project')->latest()->get();
-        $projects = Project::query()->where('company_id', $this->companyId())->where('is_template', false)->orderBy('name')->get();
+        $projects = Project::query()->notArchived()->where('company_id', $this->companyId())->where('is_template', false)->orderBy('name')->get();
 
         return view('company.gap.forms', compact('forms', 'projects'));
     }
@@ -104,7 +104,7 @@ class GapWorkspaceController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('rule.manage'), 403);
         $rules = AutomationRule::query()->where('company_id', $this->companyId())->with('project')->latest()->get();
-        $projects = Project::query()->where('company_id', $this->companyId())->where('is_template', false)->orderBy('name')->get();
+        $projects = Project::query()->notArchived()->where('company_id', $this->companyId())->where('is_template', false)->orderBy('name')->get();
 
         return view('company.gap.rules', compact('rules', 'projects'));
     }

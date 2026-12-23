@@ -139,7 +139,7 @@
 
         @php
             $slug = auth()->user()->company->slug;
-            $sidebarProjects = \App\Models\Project::where('company_id', auth()->user()->company_id)
+            $sidebarProjects = \App\Models\Project::notArchived()->where('company_id', auth()->user()->company_id)
                 ->where('is_template', false)
                 ->orderBy('name')
                 ->get(['id', 'name']);
@@ -150,7 +150,7 @@
                 ->get(['id', 'name']);
             $activeTeam = request()->route('team');
             $activeTeamId = is_object($activeTeam) ? $activeTeam->id : (int) $activeTeam;
-            $starredProjects = \App\Models\Project::where('company_id', auth()->user()->company_id)
+            $starredProjects = \App\Models\Project::notArchived()->where('company_id', auth()->user()->company_id)
                 ->where('is_favorite', true)
                 ->orderBy('name')
                 ->get(['id', 'name']);

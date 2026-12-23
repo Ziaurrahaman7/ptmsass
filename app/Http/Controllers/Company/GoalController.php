@@ -44,7 +44,7 @@ class GoalController extends Controller
 
         $teams = Team::where('company_id', $companyId)->orderBy('name')->get();
         $members = User::where('company_id', $companyId)->where('is_active', true)->orderBy('name')->get();
-        $projects = Project::where('company_id', $companyId)->orderBy('name')->get();
+        $projects = Project::notArchived()->where('company_id', $companyId)->orderBy('name')->get();
         $parentOptions = $companyGoals;
 
         $goalsForJs = $goals->map(fn ($g) => [

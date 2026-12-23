@@ -135,7 +135,7 @@ class PortfolioController extends Controller
             ->orderByDesc('open_tasks')->get()
             ->filter(fn($u) => $u->total_tasks > 0)->values();
 
-        $availableProjects = Project::where('company_id', $companyId)
+        $availableProjects = Project::notArchived()->where('company_id', $companyId)
             ->whereNotIn('id', $projectIds->isNotEmpty() ? $projectIds : [0])
             ->orderBy('name')->get();
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\GuardsArchivedProject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TaskAttachment extends Model
 {
-    use SoftDeletes;
+    use GuardsArchivedProject, SoftDeletes;
 
     protected $fillable = [
         'task_id', 'uploaded_by', 'file_name', 'file_path', 'file_type', 'file_size'
@@ -34,5 +35,10 @@ class TaskAttachment extends Model
                 Storage::disk('public')->delete($attachment->file_path);
             }
         });
+    }
+
+    public function archivedGuardProjectIds(): array
+    {
+        return [Task::withTrashed()->whereKey($this->task_id)->value('project_id')];
     }
 }

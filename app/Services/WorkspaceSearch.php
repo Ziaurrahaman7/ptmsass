@@ -311,7 +311,7 @@ class WorkspaceSearch
             'title'      => $t->title,
             'subtitle'   => $subtitle,
             'status'     => $t->status,
-            'archived'   => ($t->project?->status ?? '') === 'archived',
+            'archived'   => (bool) $t->project?->isArchived(),
             'is_subtask' => (bool) $t->parent_task_id,
             'color'      => $t->project?->color ?: '#f472b6',
             'url'        => $this->taskUrl($t),
@@ -328,8 +328,8 @@ class WorkspaceSearch
             'type'     => 'project',
             'id'       => $p->id,
             'title'    => $p->name,
-            'subtitle' => ($p->status ?? '') === 'archived' ? 'Archived' : ($p->status ?? 'active'),
-            'archived' => ($p->status ?? '') === 'archived',
+            'subtitle' => $p->isArchived() ? 'Archived' : ($p->status ?? 'active'),
+            'archived' => $p->isArchived(),
             'color'    => $p->color ?: '#f472b6',
             'url'      => $this->isAdmin
                 ? route('company.projects.show', [$this->slug, $p])

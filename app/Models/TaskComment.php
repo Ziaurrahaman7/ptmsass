@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\GuardsArchivedProject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TaskComment extends Model
 {
-    use SoftDeletes;
+    use GuardsArchivedProject, SoftDeletes;
 
     protected $fillable = ['task_id', 'user_id', 'comment'];
 
@@ -20,5 +21,10 @@ class TaskComment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function archivedGuardProjectIds(): array
+    {
+        return [Task::withTrashed()->whereKey($this->task_id)->value('project_id')];
     }
 }

@@ -11,13 +11,14 @@ class Project extends Model
     use HasFactory, SoftDeletes;
     protected $fillable = [
         'company_id', 'created_by', 'name', 'description', 'color', 'icon', 'is_favorite', 'is_template',
-        'status', 'start_date', 'due_date', 'month_goals',
+        'status', 'start_date', 'due_date', 'month_goals', 'archived_at',
     ];
 
     protected $casts = [
         'start_date'  => 'date',
         'due_date'    => 'date',
         'month_goals' => 'array',
+        'archived_at' => 'datetime',
         'company_id'  => 'integer',
         'created_by'  => 'integer',
         'is_favorite' => 'boolean',
@@ -215,5 +216,20 @@ class Project extends Model
             Task::deleteAttachmentFiles($taskIds);
             Task::forceDeleteTree($taskIds);
         });
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function scopeNotArchived($query)
+    {
+        return $query->whereNull('projects.archived_at');
+    }
+
+    public function scopeArchived($query)
+    {
+        return $query->whereNotNull('projects.archived_at');
     }
 }

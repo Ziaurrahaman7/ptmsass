@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\GuardsArchivedProject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Task extends Model
 {
-    use HasFactory, SoftDeletes;
+    use GuardsArchivedProject, HasFactory, SoftDeletes;
     protected $fillable = [
         'parent_task_id', 'project_id', 'section_id', 'company_id', 'created_by', 'assigned_to',
         'title', 'description', 'status', 'priority', 'start_date', 'due_date', 'list_group', 'position', 'custom_values', 'is_milestone',
@@ -267,5 +268,19 @@ class Task extends Model
             'in_review'   => 'purple',
             default       => 'gray',
         };
+    }
+
+    public function archivedGuardProjectIds(): array
+    {
+        return [$this->project_id, $this->getOriginal('project_id')];
+    }
+
+    /** Tasks with no project, or whose project is not archived. */
+    public function scopeNotInArchivedProject($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('tasks.project_id')
+            ->orWhereNotExists(fn ($s) => $s->from('projects')
+                ->whereColumn('projects.id', 'tasks.project_id')
+                ->whereNotNull('projects.archived_at')));
     }
 }

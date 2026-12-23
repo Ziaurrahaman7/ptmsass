@@ -190,7 +190,7 @@
             ];
             $COLORS = ['#ec4899', '#7c3aed', '#4f46e5', '#2563eb', '#0891b2', '#16a34a', '#d97706', '#dc2626'];
 
-            $sidebarProjects = \App\Models\Project::where('company_id', auth()->user()->company_id)->orderBy('name')->take(3)->get();
+            $sidebarProjects = \App\Models\Project::notArchived()->where('company_id', auth()->user()->company_id)->orderBy('name')->take(3)->get();
             $iconColors = ['rep-icon-purple', 'rep-icon-indigo', 'rep-icon-pink'];
             $dashboards = [
                 ['type' => 'my-impact',       'title' => 'My impact',       'desc' => 'See the impact of your work',          'icon' => 'rep-icon-pink'],

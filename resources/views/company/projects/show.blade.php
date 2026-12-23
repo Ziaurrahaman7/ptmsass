@@ -1,5 +1,7 @@
 <x-company-layout :title="$project->name">
 
+    @include('partials.archived-project-guard', ['project' => $project, 'unarchiveUrl' => auth()->user()->hasPermission('project.edit') ? route('company.projects.unarchive', [$slug, $project]) : null])
+
     @php
         $priorityStyles = $companyPriorities->mapWithKeys(fn($p) => [$p->slug => "color:{$p->color}; border-color:{$p->color}4d; background:{$p->color}14;"]);
         $defaultPriorityStyle = 'color:var(--muted); border-color:var(--border2); background:transparent;';
@@ -205,6 +207,17 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                             Export tasks (CSV)
                         </a>
+                        @if(auth()->user()->hasPermission('project.edit'))
+                        <div style="border-top:1px solid var(--border); margin:6px 2px;"></div>
+                        <form method="POST" action="{{ route($project->isArchived() ? 'company.projects.unarchive' : 'company.projects.archive', [$slug, $project]) }}"
+                              @unless($project->isArchived()) onsubmit="return confirm('Archive this project? It is hidden from lists and becomes read-only until you unarchive it.')" @endunless>
+                            @csrf
+                            <button type="submit" class="proj-opt-item">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8"/><path d="M10 12h4"/></svg>
+                                {{ $project->isArchived() ? 'Unarchive project' : 'Archive project' }}
+                            </button>
+                        </form>
+                        @endif
                         @if(auth()->user()->hasPermission('project.delete'))
                         <div style="border-top:1px solid var(--border); margin:6px 2px;"></div>
                         <form method="POST" action="{{ route('company.projects.destroy', [$slug, $project]) }}"

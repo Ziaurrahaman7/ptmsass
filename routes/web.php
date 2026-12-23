@@ -120,6 +120,8 @@ Route::prefix('{slug}/admin')->name('company.')->middleware(['auth', 'company_ad
     Route::patch('projects/{project}/goal', [CompanyProjectController::class, 'updateGoal'])->name('projects.goal');
     Route::patch('projects/{project}/color-icon', [CompanyProjectController::class, 'updateColorIcon'])->name('projects.color-icon');
     Route::post('projects/{project}/favorite', [CompanyProjectController::class, 'toggleFavorite'])->name('projects.favorite');
+    Route::post('projects/{project}/archive', [CompanyProjectController::class, 'archive'])->name('projects.archive');
+    Route::post('projects/{project}/unarchive', [CompanyProjectController::class, 'unarchive'])->name('projects.unarchive');
     Route::post('projects/{project}/duplicate', [CompanyProjectController::class, 'duplicateProject'])->name('projects.duplicate');
     Route::post('projects/{project}/save-as-template', [CompanyProjectController::class, 'saveAsTemplate'])->name('projects.save-as-template');
     Route::get('projects/{project}/export', [CompanyProjectController::class, 'exportTasksCsv'])->name('projects.export');

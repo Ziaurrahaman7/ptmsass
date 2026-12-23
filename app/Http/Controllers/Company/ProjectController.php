@@ -23,12 +23,17 @@ class ProjectController extends Controller
     {
         $this->authorize('viewAny', Project::class);
 
-        $projects = Project::where('company_id', $this->companyId())
-            ->where('is_template', false)
-            ->withCount(['tasks', 'tasks as done_tasks_count' => fn($q) => $q->where('status', 'done')])
-            ->latest()->paginate(10);
+        $showArchived = request()->query('view') === 'archived';
 
-        return view('company.projects.index', compact('projects'));
+        $base = Project::where('company_id', $this->companyId())->where('is_template', false);
+        $archivedCount = (clone $base)->archived()->count();
+
+        $projects = $base
+            ->when($showArchived, fn ($q) => $q->archived(), fn ($q) => $q->notArchived())
+            ->withCount(['tasks', 'tasks as done_tasks_count' => fn($q) => $q->where('status', 'done')])
+            ->latest()->paginate(10)->withQueryString();
+
+        return view('company.projects.index', compact('projects', 'showArchived', 'archivedCount'));
     }
 
     public function create(string $slug)
@@ -166,6 +171,23 @@ class ProjectController extends Controller
         $project->update(['month_goals' => $goals]);
 
         return response()->json(['success' => true]);
+    }
+
+    public function archive(string $slug, Project $project)
+    {
+        $this->authorizeProject($project);
+        $project->update(['archived_at' => now()]);
+
+        return redirect()->route('company.projects.index', $slug)
+            ->with('success', '"'.$project->name.'" archived. Find it under Archived on the Projects page.');
+    }
+
+    public function unarchive(string $slug, Project $project)
+    {
+        $this->authorizeProject($project);
+        $project->update(['archived_at' => null]);
+
+        return back()->with('success', '"'.$project->name.'" unarchived.');
     }
 
     public function destroy(string $slug, Project $project)

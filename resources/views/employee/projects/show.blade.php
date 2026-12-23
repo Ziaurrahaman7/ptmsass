@@ -1,5 +1,7 @@
 <x-employee-layout :title="$project->name">
 
+    @include('partials.archived-project-guard', ['project' => $project, 'unarchiveUrl' => null])
+
     @php
         $myId = auth()->id();
         $priorityStyles = $companyPriorities->mapWithKeys(fn($p) => [$p->slug => "color:{$p->color}; border-color:{$p->color}4d; background:{$p->color}14;"]);

@@ -83,7 +83,7 @@
             $slug = auth()->user()->company->slug;
             // Projects where the current employee has at least one assigned task
             $sidebarUser = auth()->user();
-            $sidebarProjects = \App\Models\Project::query()
+            $sidebarProjects = \App\Models\Project::query()->notArchived()
                 ->where('company_id', $sidebarUser->company_id)
                 ->orderBy('name')
                 ->get(['id', 'name', 'company_id'])

@@ -21,6 +21,7 @@ trait ManagesMyTasks
 
         return Task::query()
             ->where('company_id', $this->companyId())
+            ->notInArchivedProject()
             ->whereNull('parent_task_id')
             ->where(function (Builder $q) use ($userId) {
                 $q->whereHas('assignees', fn (Builder $q) => $q->where('users.id', $userId))
@@ -177,7 +178,7 @@ trait ManagesMyTasks
             $view = 'list';
         }
         $priorities = Priority::forCompany($this->companyId());
-        $projects = Project::where('company_id', $this->companyId())
+        $projects = Project::notArchived()->where('company_id', $this->companyId())
             ->where('is_template', false)
             ->orderBy('name')
             ->get(['id', 'name']);

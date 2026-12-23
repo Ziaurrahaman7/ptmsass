@@ -17,16 +17,16 @@ class DashboardController extends Controller
         $companyId = $company->id;
 
         // Basic stats
-        $totalProjects = Project::where('company_id', $companyId)->count();
-        $activeProjects = Project::where('company_id', $companyId)->where('status', 'in_progress')->count();
-        $completedProjects = Project::where('company_id', $companyId)->where('status', 'completed')->count();
-        $onHoldProjects = Project::where('company_id', $companyId)->where('status', 'on_hold')->count();
+        $totalProjects = Project::notArchived()->where('company_id', $companyId)->count();
+        $activeProjects = Project::notArchived()->where('company_id', $companyId)->where('status', 'in_progress')->count();
+        $completedProjects = Project::notArchived()->where('company_id', $companyId)->where('status', 'completed')->count();
+        $onHoldProjects = Project::notArchived()->where('company_id', $companyId)->where('status', 'on_hold')->count();
         
-        $totalTasks = Task::where('company_id', $companyId)->count();
-        $doneTasks = Task::where('company_id', $companyId)->where('status', 'done')->count();
-        $inProgressTasks = Task::where('company_id', $companyId)->where('status', 'in_progress')->count();
-        $todoTasks = Task::where('company_id', $companyId)->where('status', 'todo')->count();
-        $inReviewTasks = Task::where('company_id', $companyId)->where('status', 'in_review')->count();
+        $totalTasks = Task::notInArchivedProject()->where('company_id', $companyId)->count();
+        $doneTasks = Task::notInArchivedProject()->where('company_id', $companyId)->where('status', 'done')->count();
+        $inProgressTasks = Task::notInArchivedProject()->where('company_id', $companyId)->where('status', 'in_progress')->count();
+        $todoTasks = Task::notInArchivedProject()->where('company_id', $companyId)->where('status', 'todo')->count();
+        $inReviewTasks = Task::notInArchivedProject()->where('company_id', $companyId)->where('status', 'in_review')->count();
         
         // Task completion rate
         $completionRate = $totalTasks > 0 ? round(($doneTasks / $totalTasks) * 100, 1) : 0;
@@ -34,22 +34,22 @@ class DashboardController extends Controller
         // Priority breakdown (ordered highest-urgency first, for the dashboard widget)
         $priorityBreakdown = Priority::forCompany($companyId)->reverse()->values()->map(fn ($p) => [
             'label' => $p->name,
-            'value' => Task::where('company_id', $companyId)->where('priority', $p->slug)->whereNot('status', 'done')->count(),
+            'value' => Task::notInArchivedProject()->where('company_id', $companyId)->where('priority', $p->slug)->whereNot('status', 'done')->count(),
             'color' => $p->color,
         ]);
         
         // Deadline stats
-        $overdueTasks = Task::where('company_id', $companyId)
+        $overdueTasks = Task::notInArchivedProject()->where('company_id', $companyId)
             ->whereNot('status', 'done')
             ->whereDate('due_date', '<', today())
             ->count();
         
-        $dueTodayTasks = Task::where('company_id', $companyId)
+        $dueTodayTasks = Task::notInArchivedProject()->where('company_id', $companyId)
             ->whereNot('status', 'done')
             ->whereDate('due_date', '=', today())
             ->count();
         
-        $upcomingTasks = Task::where('company_id', $companyId)
+        $upcomingTasks = Task::notInArchivedProject()->where('company_id', $companyId)
             ->whereNot('status', 'done')
             ->whereBetween('due_date', [today()->addDay(), today()->addDays(7)])
             ->with(['project', 'assignee'])
@@ -86,13 +86,13 @@ class DashboardController extends Controller
             ->get();
         
         // Recent projects & tasks
-        $recentProjects = Project::where('company_id', $companyId)
+        $recentProjects = Project::notArchived()->where('company_id', $companyId)
             ->withCount('tasks')
             ->latest()
             ->take(5)
             ->get();
         
-        $recentTasks = Task::where('company_id', $companyId)
+        $recentTasks = Task::notInArchivedProject()->where('company_id', $companyId)
             ->with(['project', 'assignee'])
             ->latest()
             ->take(8)
